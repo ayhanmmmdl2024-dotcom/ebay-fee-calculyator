@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#3ee8a0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="eBay Calc" />
+<link rel="manifest" href="manifest.json" />
+<title>eBay Dropship Kalkulyatoru</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f2f5;
+    --muted: #7a8099;
+    --accent: #3ee8a0;
+    --accent-dim: rgba(62,232,160,0.12);
+    --accent-dim2: rgba(62,232,160,0.06);
+    --danger: #f05c5c;
+    --warn: #f0a83a;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  /* Install banner */
+  #install-banner {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+    padding: 12px 16px;
+    align-items: center;
+    gap: 12px;
+    animation: slideDown 0.3s ease;
+  }
+  @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  #install-banner.show { display: flex; }
+  .banner-icon { font-size: 24px; }
+  .banner-text { flex: 1; }
+  .banner-text strong { font-size: 14px; display: block; }
+  .banner-text span { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .banner-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--sans);
+    white-space: nowrap;
+  }
+  .banner-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+
+  /* Main layout */
+  .main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem 4rem;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 0%, rgba(62,232,160,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 10% 90%, rgba(62,100,232,0.06) 0%, transparent 60%),
+      var(--bg);
+  }
+  .app { width: 100%; max-width: 520px; }
+
+  header { margin-bottom: 2rem; }
+  .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(62,232,160,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .tagline { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: 10px; font-family: var(--mono);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .field { margin-bottom: 0.9rem; }
+  .field:last-child { margin-bottom: 0; }
+  label { font-size: 11px; color: var(--muted); font-family: var(--mono); display: block; margin-bottom: 5px; letter-spacing: 0.05em; }
+
+  .input-wrap {
+    display: flex; align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .input-wrap:focus-within { border-color: var(--accent); }
+  .input-prefix {
+    padding: 0 12px; font-family: var(--mono); font-size: 14px;
+    color: var(--muted); border-right: 1px solid var(--border);
+    height: 44px; display: flex; align-items: center;
+  }
+  .input-suffix {
+    padding: 0 12px; font-family: var(--mono); font-size: 14px;
+    color: var(--muted); border-left: 1px solid var(--border);
+    height: 44px; display: flex; align-items: center;
+  }
+  input[type="number"] {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--mono); font-size: 16px;
+    padding: 0 14px; height: 44px;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rate-btn {
+    padding: 9px 0; font-size: 13px; font-family: var(--mono);
+    cursor: pointer; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted);
+    transition: all 0.15s;
+  }
+  .rate-btn:hover { border-color: var(--border2); color: var(--text); }
+  .rate-btn.active {
+    background: var(--accent-dim); border-color: rgba(62,232,160,0.35);
+    color: var(--accent); font-weight: 500;
+  }
+  #customField { margin-top: 8px; display: none; }
+
+  .toggle-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer;
+    transition: border-color 0.15s; user-select: none;
+  }
+  .toggle-row:hover { border-color: var(--border2); }
+  .toggle-text { font-size: 13px; color: var(--muted); font-family: var(--mono); flex: 1; }
+  .toggle-badge {
+    font-size: 11px; font-family: var(--mono);
+    padding: 2px 8px; border-radius: 99px;
+    background: var(--accent-dim); color: var(--accent);
+    border: 1px solid rgba(62,232,160,0.2);
+  }
+  .switch {
+    width: 36px; height: 20px; background: var(--surface);
+    border-radius: 99px; border: 1px solid var(--border2);
+    position: relative; transition: background 0.2s; flex-shrink: 0;
+  }
+  .switch.on { background: var(--accent); border-color: var(--accent); }
+  .switch::after {
+    content: ''; position: absolute;
+    width: 14px; height: 14px; background: white;
+    border-radius: 50%; top: 2px; left: 2px;
+    transition: transform 0.2s;
+  }
+  .switch.on::after { transform: translateX(16px); }
+
+  /* Results */
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .metric {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .metric.highlight {
+    background: var(--accent-dim2); border-color: rgba(62,232,160,0.2);
+    grid-column: span 2;
+  }
+  .metric-label { font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 4px; letter-spacing: 0.04em; }
+  .metric-value { font-size: 22px; font-weight: 700; font-family: var(--mono); color: var(--text); }
+  .metric.highlight .metric-value { font-size: 28px; }
+  .metric-value.green { color: var(--accent); }
+  .metric-value.red { color: var(--danger); }
+  .metric-value.yellow { color: var(--warn); }
+
+  .breakdown-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-family: var(--mono);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .key { color: var(--muted); }
+  .breakdown-row .val { font-weight: 500; }
+  .breakdown-row .val.red { color: var(--danger); }
+  .breakdown-row .val.green { color: var(--accent); }
+  .breakdown-row .val.neutral { color: var(--text); }
+  .breakdown-row.total-row { margin-top: 4px; border-top: 1px solid var(--border2); }
+  .breakdown-row.total-row .key { color: var(--text); font-weight: 500; }
+
+  .bar-section { margin-top: 1rem; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 6px; }
+  .bar-bg { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.35s cubic-bezier(.4,0,.2,1); }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.danger { background: var(--danger); }
+
+  footer { margin-top: 1.5rem; text-align: center; font-size: 11px; font-family: var(--mono); color: var(--muted); }
+  .offline-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <span class="banner-icon">📦</span>
+  <div class="banner-text">
+    <strong>Uyğulamanı quraşdırın</strong>
+    <span>Masaüstünüzə əlavə edin</span>
+  </div>
+  <button class="banner-btn" id="install-btn">Quraşdır</button>
+  <button class="banner-close" id="banner-close">×</button>
+</div>
+
+<div class="main">
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">📦</div>
+      <h1>eBay Dropship</h1>
+    </div>
+    <p class="tagline">// amazon → ebay mənfəət kalkulyatoru</p>
+  </header>
+
+  <div class="card">
+    <div class="section-title">Amazon xərci</div>
+    <div class="field">
+      <label>MALIN AMAZON QİYMƏTİ</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="cost" value="60" min="0" step="0.01" placeholder="0.00" oninput="calc()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">eBay satış</div>
+    <div class="field">
+      <label>EBAY SATIŞ QİYMƏTİ</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="price" value="100" min="0" step="0.01" placeholder="0.00" oninput="calc()" />
+      </div>
+    </div>
+    <div class="field">
+      <label>ÇATDIRILMA HAQQI</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="shipping" value="0" min="0" step="0.01" placeholder="0.00" oninput="calc()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">eBay haqları</div>
+    <div class="field">
+      <label>FINAL VALUE FEE (FVF)</label>
+      <div class="rate-grid">
+        <button class="rate-btn active" onclick="setRate(15, this)">15%</button>
+        <button class="rate-btn" onclick="setRate(15.5, this)">15.5%</button>
+        <button class="rate-btn" onclick="setRate(16, this)">16%</button>
+        <button class="rate-btn" onclick="setRate('custom', this)">Digər</button>
+      </div>
+      <div id="customField">
+        <div class="input-wrap" style="margin-top:8px;">
+          <input type="number" id="customRate" min="0" max="100" step="0.1" placeholder="FVF faizi" oninput="calc()" />
+          <span class="input-suffix">%</span>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <div class="toggle-row" onclick="toggleIntl()">
+        <span class="toggle-text">Beynəlxalq haqqı</span>
+        <span class="toggle-badge">1.35%</span>
+        <div class="switch on" id="intlSwitch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Nəticə</div>
+    <div class="results-grid">
+      <div class="metric highlight">
+        <div class="metric-label">XALİS MƏNFƏƏTİNİZ</div>
+        <div class="metric-value green" id="netProfit">$0.00</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">MƏNFƏƏTİN FAİZİ</div>
+        <div class="metric-value" id="profitPct">0%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">ROI</div>
+        <div class="metric-value" id="roi">0%</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="breakdown-row">
+        <span class="key">eBay gəliri</span>
+        <span class="val neutral" id="grossAmt">$0.00</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="key">Amazon xərci</span>
+        <span class="val red" id="costAmt">-$0.00</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="key">Final Value Fee</span>
+        <span class="val red" id="fvfAmt">-$0.00</span>
+      </div>
+      <div class="breakdown-row" id="intlRow">
+        <span class="key">Beynəlxalq haqqı</span>
+        <span class="val red" id="intlAmt">-$0.00</span>
+      </div>
+      <div class="breakdown-row total-row">
+        <span class="key">Xalis mənfəət</span>
+        <span class="val green" id="netBreak">$0.00</span>
+      </div>
+    </div>
+
+    <div class="bar-section">
+      <div class="bar-labels">
+        <span>Xərc</span>
+        <span id="barLabel">Mənfəət: 0%</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="profitBar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="offline-dot"></span>offline işləyir · internet lazım deyil
+  </footer>
+</div>
+</div>
+
+<script>
+  // PWA Install
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.add('show');
+  });
+
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+  });
+
+  document.getElementById('banner-close').addEventListener('click', () => {
+    document.getElementById('install-banner').classList.remove('show');
+  });
+
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+
+  // Calculator logic
+  let fvfRate = 15;
+  let customMode = false;
+  let intlOn = true;
+
+  function setRate(rate, btn) {
+    document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (rate === 'custom') {
+      customMode = true;
+      document.getElementById('customField').style.display = 'block';
+    } else {
+      customMode = false;
+      fvfRate = rate;
+      document.getElementById('customField').style.display = 'none';
+    }
+    calc();
+  }
+
+  function toggleIntl() {
+    intlOn = !intlOn;
+    document.getElementById('intlSwitch').classList.toggle('on', intlOn);
+    calc();
+  }
+
+  function fmt(n) { return '$' + Math.abs(n).toFixed(2); }
+
+  function setColor(el, pct) {
+    el.classList.remove('green','red','yellow');
+    if (pct < 0) el.classList.add('red');
+    else if (pct < 10) el.classList.add('yellow');
+    else el.classList.add('green');
+  }
+
+  function calc() {
+    if (customMode) {
+      const cv = parseFloat(document.getElementById('customRate').value);
+      fvfRate = isNaN(cv) ? 0 : cv;
+    }
+    const cost = parseFloat(document.getElementById('cost').value) || 0;
+    const price = parseFloat(document.getElementById('price').value) || 0;
+    const shipping = parseFloat(document.getElementById('shipping').value) || 0;
+
+    const gross = price + shipping;
+    const fvf = gross * (fvfRate / 100);
+    const intl = intlOn ? gross * 0.0135 : 0;
+    const totalFees = fvf + intl;
+    const net = gross - cost - totalFees;
+    const profitPct = gross > 0 ? (net / gross * 100) : 0;
+    const roi = cost > 0 ? (net / cost * 100) : 0;
+
+    document.getElementById('grossAmt').textContent = fmt(gross);
+    document.getElementById('costAmt').textContent = '-' + fmt(cost);
+    document.getElementById('fvfAmt').textContent = '-' + fmt(fvf);
+    document.getElementById('intlAmt').textContent = '-' + fmt(intl);
+    document.getElementById('intlRow').style.display = intlOn ? 'flex' : 'none';
+
+    const netEl = document.getElementById('netProfit');
+    netEl.textContent = (net < 0 ? '-' : '') + fmt(net);
+    setColor(netEl, profitPct);
+
+    const netBrEl = document.getElementById('netBreak');
+    netBrEl.textContent = (net < 0 ? '-' : '') + fmt(net);
+    netBrEl.classList.remove('green','red');
+    netBrEl.classList.add(net < 0 ? 'red' : 'green');
+
+    const pctEl = document.getElementById('profitPct');
+    pctEl.textContent = profitPct.toFixed(1) + '%';
+    setColor(pctEl, profitPct);
+
+    const roiEl = document.getElementById('roi');
+    roiEl.textContent = roi.toFixed(1) + '%';
+    setColor(roiEl, roi < 0 ? -1 : roi < 15 ? 5 : 20);
+
+    const barPct = Math.max(0, Math.min(100, profitPct));
+    const bar = document.getElementById('profitBar');
+    bar.style.width = barPct + '%';
+    bar.className = 'bar-fill' + (profitPct < 0 ? ' danger' : profitPct < 10 ? ' warn' : '');
+    document.getElementById('barLabel').textContent = 'Mənfəət: ' + profitPct.toFixed(1) + '%';
+  }
+
+  calc();
+</script>
+</body>
+</html>
